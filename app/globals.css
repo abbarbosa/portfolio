@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary-blue: #100c2f;
+  --color-primary-purple: #7877df;
+  --color-primary-purple-dark: #474689;
+  --color-complementary-white: #ebe6e0;
+  --color-complementary-black: #2d2d2d;
+}
+
+@layer base {
+  * {
+    color: var(--color-complementary-black);
+  }
+
+  html {
+    background-color: var(--color-complementary-black);
+    --swiper-theme-color: var(--color-primary-purple);
+    --swiper-navigation-size: 28px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
