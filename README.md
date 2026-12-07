@@ -1,70 +1,95 @@
-# Getting Started with Create React App
+# annabia.design — portfólio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Portfólio de Anna Beatriz (Annabia) em **Next.js (App Router)**, hospedado na **Vercel**.
+Os projetos ficam num banco **Supabase** e são cadastrados pela área **/admin**.
 
-## Available Scripts
+- **Server-side:** as páginas são geradas no servidor com os projetos já no HTML
+  (bom para o Google) e ficam em cache por 1 hora. Ao salvar no /admin, o cache é
+  limpo na hora.
+- **SEO:** título, descrição, canonical e Open Graph por página; `robots.txt` e
+  `sitemap.xml` gerados automaticamente (incluindo cada projeto); JSON-LD
+  (Person, CreativeWork e Breadcrumb); página própria por projeto em
+  `/projetos/[slug]`; deploys de preview da Vercel não são indexados.
 
-In the project directory, you can run:
+## Rodar no computador
 
-### `npm start`
+Requer Node.js 20.9 ou mais recente.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+npm install
+cp .env.example .env.local   # no Windows: copy .env.example .env.local
+npm run dev                  # http://localhost:3000
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Variáveis de ambiente
 
-### `npm test`
+Configure em `.env.local` e na Vercel (**Project → Settings → Environment Variables**):
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Variável | Valor |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | domínio de produção, sem barra no final (ex.: `https://annabiadesign.vercel.app`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → publishable key |
 
-### `npm run build`
+> Use só a chave pública (publishable). **Nunca** coloque a `service_role` no site.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Banco de dados (Supabase)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Os arquivos ficam em [`supabase/`](supabase):
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- [`schema.sql`](supabase/schema.sql) — tabela `portfolio_projects`, tabela
+  `portfolio_admins`, regras de acesso (RLS) e o bucket `portfolio` do Storage.
+- [`seed.sql`](supabase/seed.sql) — os projetos que existiam no site antigo.
 
-### `npm run eject`
+O banco usa o mesmo projeto Supabase do Controle Convênio (o plano gratuito
+permite 2 projetos). Por isso tudo tem o prefixo `portfolio_` e não toca nas
+tabelas do convênio. Para usar outro projeto, rode `schema.sql` e depois
+`seed.sql` no **SQL Editor**.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+**Quem pode editar:** o site público só lê projetos publicados. Criar uma conta
+não dá acesso ao /admin: só contas listadas em `portfolio_admins` podem
+cadastrar, editar, excluir e enviar imagens (o próprio banco bloqueia o resto).
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Liberar acesso ao /admin
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+1. No Supabase, vá em **Authentication → Users → Add user → Create new user**,
+   informe seu e-mail e uma senha e marque **Auto Confirm User**.
+2. Em **SQL Editor**, rode (trocando o e-mail):
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+   ```sql
+   insert into public.portfolio_admins (user_id)
+   select id from auth.users where email = 'seu-email@exemplo.com';
+   ```
 
-## Learn More
+3. Entre em `/admin` com esse e-mail e senha.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Cadastrar projetos (/admin)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Categoria** define a página: Identidade visual, Social media, Desenvolvimento
+  ou Extras (Extras tem o **tipo**, usado nos filtros).
+- **Resumo** é a frase que aparece no Google e ao compartilhar o link.
+- **Descrição** aceita `**negrito**` e parágrafos separados por linha em branco.
+- **Capa**, **logo** e **galeria** podem ser enviadas direto do computador
+  (vão para o Supabase Storage). Em Social media, a capa é o logo do cliente e a
+  galeria são os posts do carrossel.
+- **Vídeos**: um link por linha (YouTube ou `.mp4`).
+- **Em breve** mostra a capa com "a página ainda não está pronta" e deixa o
+  projeto fora do Google até ficar pronto.
+- **Ordem** define a posição na página (menor primeiro).
 
-### Code Splitting
+## Estrutura
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+app/(site)/            páginas públicas (sobre-mim, categorias, projetos/[slug])
+app/admin/             login, lista e formulário de projetos (Server Actions)
+app/home/              página de links (bio do Instagram, não indexada)
+app/sitemap.js         sitemap.xml a partir das páginas + projetos do banco
+app/robots.js          robots.txt (bloqueia tudo em previews)
+components/            cabeçalho, rodapé, grade, modal, carrosséis, vídeo
+lib/site.js            textos de SEO, menu e redes sociais (fonte única)
+lib/projects.js        consultas ao Supabase com cache
+lib/supabase/          clientes do Supabase (público, logado e navegador)
+proxy.js               renova a sessão do login nas rotas /admin
+public/images/         imagens dos projetos antigos (WebP otimizado)
+supabase/              schema e seed do banco
+```
