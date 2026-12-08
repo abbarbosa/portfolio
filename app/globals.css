@@ -150,6 +150,14 @@
     }
   }
 
+  /* Toque imediato no celular (sem espera de duplo toque). */
+  a,
+  button,
+  summary,
+  [role='tab'] {
+    touch-action: manipulation;
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-on-accent);

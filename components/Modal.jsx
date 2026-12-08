@@ -22,6 +22,15 @@ export default function Modal({ open, onClose, label, variant = 'center', childr
     }
   }, [open])
 
+  // Fecha o <dialog> na hora (no mesmo toque); o evento "close" avisa o
+  // componente pai depois, então a atualização do React e da página não
+  // atrasa o fechamento no celular.
+  const close = () => {
+    const dialog = ref.current
+    if (dialog?.open) dialog.close()
+    else onClose()
+  }
+
   const sheet = variant === 'sheet'
 
   return (
@@ -29,7 +38,7 @@ export default function Modal({ open, onClose, label, variant = 'center', childr
       ref={ref}
       aria-label={label}
       onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.target === e.currentTarget && close()}
       className={cn(
         'glass-strong overscroll-contain p-0 text-ink',
         sheet
@@ -41,9 +50,9 @@ export default function Modal({ open, onClose, label, variant = 'center', childr
         <div className="pointer-events-none sticky top-0 z-10 flex justify-end p-3">
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Fechar"
-            className="pointer-events-auto inline-flex size-11 items-center justify-center rounded-full glass-strong transition-colors hover:border-accent"
+            className="pointer-events-auto inline-flex size-11 touch-manipulation items-center justify-center rounded-full glass-strong transition-colors hover:border-accent"
           >
             <Close />
           </button>

@@ -44,7 +44,7 @@ const history = [
   { src: '/images/historico/azure.webp', alt: 'Certificado Azure AI Fundamentals', caption: 'Certificação Azure AI Fundamentals' },
   { src: '/images/historico/apresentacao-voltair.webp', alt: 'Apresentação do aplicativo Voltair', caption: 'Apresentação do aplicativo Voltair' },
   {
-    src: '/images/historico/grand-prix.webp',
+    src: '/images/historico/grand-prix-equipe.webp',
     alt: 'Equipe do projeto Grand Prix Senai de Inovação',
     caption: 'Equipe do projeto Grand Prix Senai de Inovação',
     note: 'imagem aumentada com IA',

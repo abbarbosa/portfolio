@@ -92,7 +92,10 @@ export default function Header() {
     const id = href.split('#')[1]
     if (pathname !== '/sobre-mim' || !id) return setOpen(false)
     e.preventDefault()
-    setOpen(false)
+    // Fecha o menu na hora; o evento "close" do diálogo atualiza o estado.
+    const dialog = e.currentTarget.closest('dialog')
+    if (dialog?.open) dialog.close()
+    else setOpen(false)
     setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       window.history.pushState(null, '', href)
