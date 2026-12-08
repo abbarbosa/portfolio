@@ -15,17 +15,23 @@ export default function VideoEmbed({ url, title, index }) {
         loading="lazy"
         allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
-        className="aspect-video w-full rounded-lg"
+        className="aspect-video w-full rounded-media border-0 bg-surface-raised"
       />
     )
   }
 
+  // Controles visíveis: o vídeo toca sozinho, mas dá para pausar.
   return (
-    <div className="group relative">
-      <video src={url} className="w-full rounded-lg shadow-lg" autoPlay loop muted playsInline preload="metadata" aria-label={`${title} — vídeo ${index + 1}`} />
-      <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-        <span className="text-xl font-semibold text-white">Vídeo {index + 1}</span>
-      </div>
-    </div>
+    <video
+      src={url}
+      className="w-full rounded-media bg-surface-raised"
+      autoPlay
+      loop
+      muted
+      playsInline
+      controls
+      preload="metadata"
+      aria-label={`${title} — vídeo ${index + 1}`}
+    />
   )
 }

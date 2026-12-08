@@ -15,7 +15,7 @@ const CATEGORIES = [
   { value: 'extras', label: 'Extras' },
 ]
 
-const input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2'
+const input = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus-visible:border-primary-purple focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-purple/25'
 const label = 'flex flex-col gap-1 text-sm font-semibold'
 
 const empty = {
@@ -151,9 +151,8 @@ export default function ProjectForm({ project }) {
           <FieldError message={errors.title} />
         </label>
         <label className={label}>
-          Endereço da página
+          Identificador (slug)
           <div className="flex items-center gap-1 text-sm font-normal text-gray-600">
-            /projetos/
             <input
               name="slug"
               value={v.slug}
@@ -298,7 +297,7 @@ export default function ProjectForm({ project }) {
       </div>
 
       <div className="flex gap-3">
-        <button type="submit" disabled={pending || galleryBusy} className="rounded-full bg-primary-purple px-6 py-2 font-bold text-white hover:bg-primary-purple-dark disabled:opacity-60">
+        <button type="submit" disabled={pending || galleryBusy} className="rounded-full bg-primary-purple px-6 py-2 font-bold text-primary-blue transition-colors hover:bg-primary-purple-dark hover:text-white disabled:opacity-60">
           {pending ? 'Salvando…' : 'Salvar'}
         </button>
         <Link href="/admin" className="rounded-full border px-6 py-2 hover:bg-gray-100">

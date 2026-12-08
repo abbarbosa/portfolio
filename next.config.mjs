@@ -12,6 +12,13 @@ const nextConfig = {
     return [
       { source: '/', destination: '/sobre-mim', permanent: true },
       { source: '/not-found', destination: '/sobre-mim', permanent: true },
+      // Páginas antigas, agora seções da página única.
+      ...['identidade-visual', 'social-media', 'desenvolvimento', 'extras'].map((s) => ({
+        source: `/${s}`,
+        destination: `/sobre-mim#${s}`,
+        permanent: true,
+      })),
+      { source: '/projetos/:slug', destination: '/sobre-mim', permanent: true },
     ]
   },
 }
