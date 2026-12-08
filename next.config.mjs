@@ -10,15 +10,16 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: '/', destination: '/sobre-mim', permanent: true },
-      { source: '/not-found', destination: '/sobre-mim', permanent: true },
+      // A página única agora é a raiz do site.
+      { source: '/sobre-mim', destination: '/', permanent: true },
+      { source: '/not-found', destination: '/', permanent: true },
       // Páginas antigas, agora seções da página única.
       ...['identidade-visual', 'social-media', 'desenvolvimento', 'extras'].map((s) => ({
         source: `/${s}`,
-        destination: `/sobre-mim#${s}`,
+        destination: `/#${s}`,
         permanent: true,
       })),
-      { source: '/projetos/:slug', destination: '/sobre-mim', permanent: true },
+      { source: '/projetos/:slug', destination: '/', permanent: true },
     ]
   },
 }

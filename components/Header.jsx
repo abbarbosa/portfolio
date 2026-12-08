@@ -73,7 +73,7 @@ export default function Header() {
   }, [])
 
   // Marcador deslizante: segue o item sob o mouse, senão a seção ativa.
-  const target = hovered ?? (pathname === '/sobre-mim' ? active : null)
+  const target = hovered ?? (pathname === '/' ? active : null)
   const measure = useCallback(() => {
     const el = target && linkRefs.current[target]
     if (!el || !navRef.current) return setMarker((m) => (m ? { ...m, visible: false } : null))
@@ -90,19 +90,19 @@ export default function Header() {
   // (com o diálogo aberto a rolagem da página fica travada).
   const goTo = (href) => (e) => {
     const id = href.split('#')[1]
-    if (pathname !== '/sobre-mim' || !id) return setOpen(false)
+    if (pathname !== '/' || !id) return setOpen(false)
     e.preventDefault()
     // Fecha o menu na hora; o evento "close" do diálogo atualiza o estado.
     const dialog = e.currentTarget.closest('dialog')
     if (dialog?.open) dialog.close()
     else setOpen(false)
     setTimeout(() => {
+      // Rola sem pôr o #seção na URL: o endereço fica só /.
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      window.history.pushState(null, '', href)
     }, 60)
   }
 
-  const isActive = (item) => pathname === '/sobre-mim' && active === item.id
+  const isActive = (item) => pathname === '/' && active === item.id
   const activeIndex = navItems.findIndex((item) => isActive(item))
   const current = activeIndex >= 0 ? navItems[activeIndex] : null
 
@@ -111,7 +111,7 @@ export default function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
         {/* Logo */}
         <Link
-          href="/sobre-mim"
+          href="/"
           aria-label="annabia.design — página inicial"
           className={cn(
             'group glass-strong relative flex h-14 shrink-0 items-center rounded-full px-4 transition-[box-shadow,border-color] duration-300 hover:border-accent/50 sm:px-5 lg:h-15',
@@ -170,7 +170,7 @@ export default function Header() {
             <span className="max-w-[9rem] truncate">{current ? current.nav : 'início'}</span>
           </span>
           <span className="hidden sm:block">
-            <Button href="/sobre-mim#contato" size="md" className="h-11 lg:h-12">
+            <Button href="/#contato" size="md" className="h-11 lg:h-12">
               <span className="relative flex size-2" aria-hidden="true">
                 <span className="absolute inset-0 animate-ping rounded-full bg-on-accent/50" />
                 <span className="relative size-2 rounded-full bg-on-accent" />
@@ -236,7 +236,7 @@ export default function Header() {
               <span className="size-2 animate-pulse-dot rounded-full bg-success" aria-hidden="true" />
               disponível para novos projetos
             </div>
-            <Button href="/sobre-mim#contato" size="lg" onClick={goTo('/sobre-mim#contato')}>
+            <Button href="/#contato" size="lg" onClick={goTo('/#contato')}>
               <Chat />
               entrar em contato
             </Button>

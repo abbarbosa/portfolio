@@ -6,12 +6,12 @@ import { ChevronRight } from '@/components/ui/Icons'
 import { pageMetadata, pages, whatsappUrl } from '@/lib/site'
 
 // Página de links (bio do Instagram). Fica fora do sitemap e não é indexada
-// para não competir com /sobre-mim.
+// para não competir com a página principal (/).
 export const metadata = pageMetadata({ ...pages.links, noindex: true })
 
 const cards = [
-  { href: '/sobre-mim', img: '/images/links/sobre-mim.webp', label: 'sobre mim', hint: 'quem sou e o que eu faço' },
-  { href: '/sobre-mim#identidade-visual', img: '/images/links/projetos.webp', label: 'conheça meus serviços', hint: 'identidades, social media e mais' },
+  { href: '/', img: '/images/links/sobre-mim.webp', label: 'sobre mim', hint: 'quem sou e o que eu faço' },
+  { href: '/#identidade-visual', img: '/images/links/projetos.webp', label: 'conheça meus serviços', hint: 'identidades, social media e mais' },
   { href: whatsappUrl, img: '/images/links/contato.webp', label: 'entre em contato!', hint: 'orçamento pelo WhatsApp', external: true },
 ]
 

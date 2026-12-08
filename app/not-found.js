@@ -25,7 +25,7 @@ export default function NotFound() {
           title="Opss!"
           description="a página não foi encontrada"
           action={
-            <Button href="/sobre-mim">
+            <Button href="/">
               <ArrowLeft />
               voltar ao início
             </Button>

@@ -14,7 +14,7 @@ function AdminHeader({ email }) {
         annabia.design · projetos
       </Link>
       <div className="flex items-center gap-4 text-sm">
-        <Link href="/sobre-mim" target="_blank" className="underline">
+        <Link href="/" target="_blank" className="underline">
           ver site
         </Link>
         <span className="text-gray-600">{email}</span>
@@ -91,7 +91,7 @@ export default async function AdminHome({ searchParams }) {
                       </p>
                     </div>
                     {p.published && !p.coming_soon && (
-                      <Link href={`/sobre-mim#${p.category}`} target="_blank" className="text-sm underline">
+                      <Link href={`/#${p.category}`} target="_blank" className="text-sm underline">
                         ver
                       </Link>
                     )}

@@ -1,7 +1,7 @@
 import { getIndexableProjects } from '@/lib/projects'
 import { absoluteUrl, pages } from '@/lib/site'
 
-// O site é uma página só: o sitemap lista /sobre-mim com as capas dos
+// O site é uma página só: o sitemap lista a página principal (/) com as capas dos
 // projetos publicados como imagens. Atualiza junto com o cache dos projetos
 // (1 hora ou ao salvar no /admin).
 export default async function sitemap() {
