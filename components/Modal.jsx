@@ -9,11 +9,19 @@ import { Close } from './ui/Icons'
 // variant "center" (projetos) ou "sheet" (menu do celular, entra pela direita).
 export default function Modal({ open, onClose, label, variant = 'center', children }) {
   const ref = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // O <dialog> foca sozinho o primeiro botão (o ×), que aparecia com o
+      // anel roxo de foco. O foco vai para o próprio diálogo: o leitor de
+      // tela anuncia o título e o Tab continua chegando ao ×.
+      dialog.focus()
+    }
     if (!open && dialog.open) dialog.close()
     // Trava a rolagem da página por trás enquanto o diálogo está aberto.
     document.documentElement.style.overflow = open ? 'hidden' : ''
@@ -22,13 +30,18 @@ export default function Modal({ open, onClose, label, variant = 'center', childr
     }
   }, [open])
 
-  // Fecha o <dialog> na hora (no mesmo toque); o evento "close" avisa o
-  // componente pai depois, então a atualização do React e da página não
-  // atrasa o fechamento no celular.
+  // Quando o <dialog> fecha (×, fundo, Esc ou links do menu), a tela é
+  // pintada já sem ele e só depois o React atualiza a página (destravar a
+  // rolagem e desmontar imagens e vídeos), para o fechamento parecer
+  // imediato também no celular.
+  const handleClose = () => {
+    requestAnimationFrame(() => setTimeout(() => onCloseRef.current(), 0))
+  }
+
   const close = () => {
     const dialog = ref.current
     if (dialog?.open) dialog.close()
-    else onClose()
+    else onCloseRef.current()
   }
 
   const sheet = variant === 'sheet'
@@ -36,11 +49,12 @@ export default function Modal({ open, onClose, label, variant = 'center', childr
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       aria-label={label}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={(e) => e.target === e.currentTarget && close()}
       className={cn(
-        'glass-strong overscroll-contain p-0 text-ink',
+        'glass-strong overscroll-contain p-0 text-ink focus:outline-none',
         sheet
           ? 'mt-0 mr-0 mb-0 ml-auto h-dvh max-h-none w-[min(22rem,88vw)] rounded-l-card open:animate-[sheet-in_0.35s_var(--ease-out-soft)]'
           : 'm-auto max-h-[min(90dvh,60rem)] w-[calc(100%-1.5rem)] max-w-3xl rounded-card open:animate-[dialog-in_0.3s_var(--ease-out-soft)]',
