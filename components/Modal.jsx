@@ -1,10 +1,13 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { cn } from '@/lib/cn'
+import { Close } from './ui/Icons'
 
-// Modal acessível com <dialog>: fecha com Esc, clique no fundo ou no ×,
-// prende o foco e devolve o foco ao card que o abriu.
-export default function Modal({ open, onClose, label, children }) {
+// Diálogo acessível com <dialog>: fecha com Esc, clique no fundo ou no ×,
+// prende o foco e devolve o foco ao elemento que o abriu.
+// variant "center" (projetos) ou "sheet" (menu do celular, entra pela direita).
+export default function Modal({ open, onClose, label, variant = 'center', children }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -12,7 +15,14 @@ export default function Modal({ open, onClose, label, children }) {
     if (!dialog) return
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
+    // Trava a rolagem da página por trás enquanto o diálogo está aberto.
+    document.documentElement.style.overflow = open ? 'hidden' : ''
+    return () => {
+      document.documentElement.style.overflow = ''
+    }
   }, [open])
+
+  const sheet = variant === 'sheet'
 
   return (
     <dialog
@@ -20,18 +30,25 @@ export default function Modal({ open, onClose, label, children }) {
       aria-label={label}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-md bg-white p-0 shadow-md backdrop:bg-black/50 sm:w-4/5 md:w-3/4 lg:w-2/3"
+      className={cn(
+        'glass-strong overscroll-contain p-0 text-ink',
+        sheet
+          ? 'mt-0 mr-0 mb-0 ml-auto h-dvh max-h-none w-[min(22rem,88vw)] rounded-l-card open:animate-[sheet-in_0.35s_var(--ease-out-soft)]'
+          : 'm-auto max-h-[min(90dvh,60rem)] w-[calc(100%-1.5rem)] max-w-3xl rounded-card open:animate-[dialog-in_0.3s_var(--ease-out-soft)]',
+      )}
     >
-      <div className="relative p-6">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute top-2 right-3 text-3xl leading-none text-gray-500 hover:text-gray-700"
-        >
-          &times;
-        </button>
-        <div className="max-h-[80vh] overflow-y-auto">{open && children}</div>
+      <div className={cn('relative flex flex-col', sheet ? 'h-full' : 'max-h-[min(90dvh,60rem)]')}>
+        <div className="pointer-events-none sticky top-0 z-10 flex justify-end p-3">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="pointer-events-auto inline-flex size-11 items-center justify-center rounded-full glass-strong transition-colors hover:border-accent"
+          >
+            <Close />
+          </button>
+        </div>
+        <div className={cn('-mt-17 overflow-y-auto overscroll-contain', sheet && 'flex-1')}>{open && children}</div>
       </div>
     </dialog>
   )

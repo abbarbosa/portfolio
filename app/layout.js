@@ -1,5 +1,6 @@
 import { Quicksand } from 'next/font/google'
 import { absoluteUrl, pages, siteConfig, socialLinks } from '@/lib/site'
+import Backdrop from '@/components/Backdrop'
 import './globals.css'
 
 const quicksand = Quicksand({ subsets: ['latin'], variable: '--font-quicksand', display: 'swap' })
@@ -27,6 +28,7 @@ export const metadata = {
 
 export const viewport = {
   themeColor: siteConfig.themeColor,
+  colorScheme: 'dark',
 }
 
 const personJsonLd = {
@@ -43,11 +45,12 @@ const personJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR" className={quicksand.variable}>
-      <body className="min-h-screen bg-complementary-black font-sans antialiased">
+      <body className="min-h-screen font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c') }}
         />
+        <Backdrop />
         {children}
       </body>
     </html>

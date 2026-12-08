@@ -1,16 +1,50 @@
 'use client'
 
 import { useState } from 'react'
-import { emailjsConfig } from '@/lib/site'
+import { emailjsConfig, whatsappUrl } from '@/lib/site'
+import Field from './ui/Field'
+import { buttonClass } from './ui/Button'
+import { Send } from './ui/Icons'
 
-const inputClass = 'w-full rounded-[30px] border border-gray-300 bg-white px-5 py-2 text-sm md:text-base'
+const messages = {
+  name: { valueMissing: 'Digite seu nome.' },
+  email: { valueMissing: 'Digite seu e-mail.', typeMismatch: 'Confira o e-mail: falta o @ ou o domínio.' },
+  phone: { valueMissing: 'Digite seu telefone com DDD.', patternMismatch: 'Use só números, com DDD. Ex.: 11 91234-5678.' },
+  message: { valueMissing: 'Escreva uma mensagem.' },
+}
+
+function errorFor(input) {
+  const v = input.validity
+  if (v.valid) return null
+  const m = messages[input.name] ?? {}
+  if (v.valueMissing) return m.valueMissing
+  if (v.typeMismatch) return m.typeMismatch
+  if (v.patternMismatch) return m.patternMismatch
+  return input.validationMessage
+}
 
 export default function ContactForm() {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [errors, setErrors] = useState({})
+
+  // Depois do primeiro erro, revalida o campo enquanto a pessoa corrige.
+  function revalidate(e) {
+    if (!errors[e.target.name]) return
+    setErrors((prev) => ({ ...prev, [e.target.name]: errorFor(e.target) }))
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
     const form = e.currentTarget
+    const fields = Array.from(form.elements).filter((el) => el.name && el.willValidate)
+    const found = Object.fromEntries(fields.map((el) => [el.name, errorFor(el)]))
+    setErrors(found)
+    const firstInvalid = fields.find((el) => found[el.name])
+    if (firstInvalid) {
+      firstInvalid.focus()
+      return
+    }
+
     const data = new FormData(form)
     setStatus('sending')
     try {
@@ -29,39 +63,52 @@ export default function ContactForm() {
       )
       form.reset()
       setStatus('sent')
-    } catch {
+    } catch (err) {
+      // A EmailJS devolve { status, text } com o motivo (ex.: template
+      // inexistente, serviço desconectado, limite mensal).
+      console.error('EmailJS:', err?.status, err?.text ?? err)
       setStatus('error')
     }
   }
 
   return (
-    <div className="mx-auto mt-10 max-w-lg p-4">
-      <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
-        <label className="sr-only" htmlFor="name">Nome</label>
-        <input id="name" name="name" type="text" autoComplete="name" placeholder="Digite seu nome" required className={inputClass} />
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="name" label="Nome" type="text" autoComplete="name" placeholder="Seu nome…" required error={errors.name} onInput={revalidate} className="sm:col-span-2" />
+        <Field id="email" label="E-mail" type="email" autoComplete="email" inputMode="email" spellCheck={false} placeholder="voce@email.com" required error={errors.email} onInput={revalidate} />
+        <Field
+          id="phone"
+          label="Telefone"
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          placeholder="11 91234-5678"
+          pattern="[0-9 +\-\(\)]{10,}"
+          required
+          error={errors.phone}
+          onInput={revalidate}
+        />
+      </div>
+      <Field id="message" label="Mensagem" multiline placeholder="Conte sobre o seu projeto…" required error={errors.message} onInput={revalidate} />
 
-        <label className="sr-only" htmlFor="email">E-mail</label>
-        <input id="email" name="email" type="email" autoComplete="email" placeholder="Digite seu melhor e-mail" required className={inputClass} />
-
-        <label className="sr-only" htmlFor="phone">Telefone</label>
-        <input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Digite seu telefone com DDD" required className={inputClass} />
-
-        <label className="sr-only" htmlFor="message">Mensagem</label>
-        <textarea id="message" name="message" placeholder="Digite sua mensagem..." required className={`${inputClass} h-40 rounded-[30px]`} />
-
-        <button
-          type="submit"
-          disabled={status === 'sending'}
-          className="rounded-[50px] bg-primary-purple p-2 text-sm text-white transition-colors hover:bg-primary-purple-dark disabled:opacity-60 md:text-base"
-        >
-          {status === 'sending' ? 'Enviando…' : 'Enviar'}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <button type="submit" disabled={status === 'sending'} className={buttonClass({ size: 'lg', className: 'w-full sm:w-auto' })}>
+          <Send />
+          {status === 'sending' ? 'Enviando…' : 'Enviar mensagem'}
         </button>
-
-        <p role="status" className="min-h-6 text-center">
-          {status === 'sent' && <span className="text-complementary-white">Mensagem enviada com sucesso!</span>}
-          {status === 'error' && <span className="text-red-300">Ocorreu um erro ao enviar a mensagem, tente novamente.</span>}
+        <p role="status" aria-live="polite" className="text-sm font-semibold">
+          {status === 'sent' && <span className="text-success">Mensagem enviada com sucesso!</span>}
+          {status === 'error' && (
+            <span className="text-danger">
+              Ocorreu um erro ao enviar a mensagem. Tente novamente ou{' '}
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">
+                chame no WhatsApp
+              </a>
+              .
+            </span>
+          )}
         </p>
-      </form>
-    </div>
+      </div>
+    </form>
   )
 }

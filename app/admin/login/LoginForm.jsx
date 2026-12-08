@@ -3,7 +3,7 @@
 import { useActionState } from 'react'
 import { signIn } from '../actions'
 
-const input = 'w-full rounded-lg border border-gray-300 px-3 py-2'
+const input = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus-visible:border-primary-purple focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-purple/25'
 
 export default function LoginForm() {
   const [state, action, pending] = useActionState(signIn, null)
@@ -23,7 +23,7 @@ export default function LoginForm() {
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="mt-2 rounded-full bg-primary-purple py-2 font-bold text-white hover:bg-primary-purple-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="mt-2 rounded-full bg-primary-purple py-2 font-bold text-primary-blue transition-colors hover:bg-primary-purple-dark hover:text-white disabled:opacity-60">
         {pending ? 'Entrando…' : 'Entrar'}
       </button>
     </form>

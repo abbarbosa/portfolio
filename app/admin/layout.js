@@ -4,5 +4,5 @@ export const metadata = {
 }
 
 export default function AdminLayout({ children }) {
-  return <div className="min-h-screen bg-complementary-white">{children}</div>
+  return <div className="min-h-screen bg-complementary-white text-complementary-black [color-scheme:light]">{children}</div>
 }

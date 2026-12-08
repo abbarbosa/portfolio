@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin'
 import { createAuthClient, PROJECTS_TAG } from '@/lib/supabase/server'
-import { categoryPages, extrasSubcategories } from '@/lib/site'
+import { categoryLabels, extrasSubcategories, pages } from '@/lib/site'
 import { slugify } from '@/lib/slug'
 
 export async function signIn(_prev, formData) {
@@ -56,7 +56,7 @@ function parseProject(formData) {
 
   if (!title) errors.title = 'Informe o título.'
   if (!slug) errors.slug = 'Informe um endereço válido.'
-  if (!categoryPages[category]) errors.category = 'Escolha a categoria.'
+  if (!categoryLabels[category]) errors.category = 'Escolha a categoria.'
   if (subcategory && !extrasSubcategories.some((s) => s.value === subcategory)) errors.subcategory = 'Tipo inválido.'
   if (!cover_url) errors.cover_url = 'Envie a imagem de capa.'
   else if (!isUrlOrPath(cover_url)) errors.cover_url = 'Capa inválida.'
@@ -86,11 +86,10 @@ function parseProject(formData) {
   }
 }
 
-function refreshSite(slugs, categories) {
+function refreshSite() {
   // Atualiza na hora o cache das páginas públicas e do sitemap.
   updateTag(PROJECTS_TAG)
-  for (const c of categories) if (categoryPages[c]) revalidatePath(categoryPages[c].path)
-  for (const s of slugs) if (s) revalidatePath(`/projetos/${s}`)
+  revalidatePath(pages.sobreMim.path)
   revalidatePath('/sitemap.xml')
 }
 
@@ -99,12 +98,6 @@ export async function saveProject(_prev, formData) {
   const id = String(formData.get('id') ?? '') || null
   const { errors, values } = parseProject(formData)
   if (Object.keys(errors).length) return { errors, values }
-
-  let previous = null
-  if (id) {
-    const { data } = await supabase.from('portfolio_projects').select('slug, category').eq('id', id).maybeSingle()
-    previous = data
-  }
 
   const query = id
     ? supabase.from('portfolio_projects').update(values).eq('id', id)
@@ -116,7 +109,7 @@ export async function saveProject(_prev, formData) {
     return { errors: { form: `Não foi possível salvar: ${error.message}` }, values }
   }
 
-  refreshSite([values.slug, previous?.slug], [values.category, previous?.category])
+  refreshSite()
   redirect('/admin?salvo=1')
 }
 
@@ -126,6 +119,6 @@ export async function deleteProject(formData) {
   const { data: project } = await supabase.from('portfolio_projects').select('slug, category').eq('id', id).maybeSingle()
   const { error } = await supabase.from('portfolio_projects').delete().eq('id', id)
   if (error) throw new Error(error.message)
-  if (project) refreshSite([project.slug], [project.category])
+  if (project) refreshSite()
   redirect('/admin?excluido=1')
 }
