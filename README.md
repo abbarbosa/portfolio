@@ -33,6 +33,17 @@ Configure em `.env.local` e na Vercel (**Project → Settings → Environment Va
 
 > Use só a chave pública (publishable). **Nunca** coloque a `service_role` no site.
 
+## Google (Search Console)
+
+1. Acesse [search.google.com/search-console](https://search.google.com/search-console),
+   **Adicionar propriedade → Prefixo do URL** e digite `https://annabiadesign.vercel.app`.
+2. A verificação é pelo **Arquivo HTML**: o arquivo
+   [`public/google51e0ce1ec2721ea6.html`](public/google51e0ce1ec2721ea6.html) já está no
+   site. **Não apague**, senão o Google deixa de considerar o site verificado.
+3. Clique em **Verificar**.
+4. Em **Sitemaps**, envie `sitemap.xml`. Para acelerar, use **Inspeção de URL →
+   Solicitar indexação** na página inicial (`/sobre-mim`).
+
 ## Banco de dados (Supabase)
 
 Os arquivos ficam em [`supabase/`](supabase):
@@ -41,9 +52,9 @@ Os arquivos ficam em [`supabase/`](supabase):
   `portfolio_admins`, regras de acesso (RLS) e o bucket `portfolio` do Storage.
 - [`seed.sql`](supabase/seed.sql) — os projetos que existiam no site antigo.
 
-O banco usa o mesmo projeto Supabase do Controle Convênio (o plano gratuito
-permite 2 projetos). Por isso tudo tem o prefixo `portfolio_` e não toca nas
-tabelas do convênio. Para usar outro projeto, rode `schema.sql` e depois
+O banco é o projeto Supabase **annabia**, compartilhado com o app Controle de
+Horas (tabela `registros_horas`). Por isso as tabelas do site têm o prefixo
+`portfolio_`. Para usar outro projeto, rode `schema.sql` e depois
 `seed.sql` no **SQL Editor**.
 
 **Quem pode editar:** o site público só lê projetos publicados. Criar uma conta

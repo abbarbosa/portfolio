@@ -1,6 +1,6 @@
 -- Portfólio annabia: cadastro de projetos.
--- Roda no mesmo projeto Supabase do Controle Convênio, por isso tudo tem o
--- prefixo "portfolio_" e não toca nas tabelas gastos/configuracoes.
+-- Roda no projeto Supabase "annabia", compartilhado com o Controle de Horas
+-- (tabela registros_horas), por isso tudo tem o prefixo "portfolio_".
 -- Para recriar em outro projeto: SQL Editor > New query > cole este arquivo > Run.
 
 -- Quem pode cadastrar/editar projetos. Criar conta no Supabase NÃO dá acesso:
